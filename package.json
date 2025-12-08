@@ -1,0 +1,71 @@
+{
+  "name": "qlik-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP Server for Qlik Cloud and Qlik Sense Enterprise - Connect Claude AI to your analytics platform",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node --max-old-space-size=12288 dist/index.js",
+    "start:new": "node --max-old-space-size=12288 dist/index-new.js",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "rebuild": "npm run clean && npm run build",
+    "test": "node dist/test.js",
+    "lint": "eslint src/**/*.ts",
+    "type-check": "tsc --noEmit"
+  },
+  "keywords": [
+    "qlik",
+    "qlik-cloud",
+    "mcp",
+    "model-context-protocol",
+    "engine-api",
+    "websocket",
+    "business-intelligence",
+    "analytics",
+    "claude",
+    "ai-assistant"
+  ],
+  "author": "undsoul",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.5.0",
+    "axios": "^1.10.0",
+    "dotenv": "^17.0.1",
+    "enigma.js": "^2.14.0",
+    "lru-cache": "^11.1.0",
+    "node-fetch": "^3.3.2",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/ws": "^8.18.1",
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "eslint": "^8.56.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/undsoul/qlik-claude-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/undsoul/qlik-claude-mcp/issues"
+  },
+  "homepage": "https://github.com/undsoul/qlik-claude-mcp#readme",
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "package.json"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  }
+}
