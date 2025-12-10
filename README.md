@@ -6,7 +6,7 @@ A Model Context Protocol (MCP) server that connects AI assistants like Claude to
 
 ## Features
 
-- **33 MCP Tools** across 12 categories
+- **34 MCP Tools** across 12 categories
 - **Dual Platform Support** - Qlik Cloud and Qlik Sense Enterprise (On-Premise)
 - **Natural Language Analytics** - Ask questions about your data in plain English
 - **Full Lifecycle Management** - Apps, reloads, users, spaces, and more
@@ -571,18 +571,20 @@ Data alerting and notifications.
 
 ---
 
-### 11. Qlik Answers Tools (2) - Cloud Only
+### 11. Qlik Answers Tools (3) - Cloud Only
 
-AI assistants.
+AI assistants with Q&A capabilities.
 
 | Tool | Description | Platforms |
 |------|-------------|-----------|
 | `qlik_answers_list_assistants` | List AI assistants | Cloud |
 | `qlik_answers_get_assistant` | Get assistant details | Cloud |
+| `qlik_answers_ask_question` | Ask a question to an assistant | Cloud |
 
 **Example prompts:**
 - "List all Qlik Answers assistants"
 - "Show me the details of the Sales Assistant"
+- "Ask the Sales Assistant: What were our top products last quarter?"
 
 ---
 
@@ -663,7 +665,7 @@ Claude: [Uses qlik_automl_get_experiments] Found 2 experiments...
 ## Platform Support
 
 ### Qlik Cloud
-All 33 tools are available on Qlik Cloud.
+All 34 tools are available on Qlik Cloud.
 
 ### Qlik Sense Enterprise (On-Premise)
 17 tools work on-premise. Cloud-only features return informative messages:

@@ -135,6 +135,8 @@ export class HandlerRouter {
           return await this.handleAnswersTool('handleAnswersListAssistants', args);
         case 'qlik_answers_get_assistant':
           return await this.handleAnswersTool('handleAnswersGetAssistant', args);
+        case 'qlik_answers_ask_question':
+          return await this.handleAnswersTool('handleAnswersAskQuestion', args);
 
         // ===== QLIK ALERTS TOOLS =====
         case 'qlik_alert_list':

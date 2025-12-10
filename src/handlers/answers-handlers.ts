@@ -93,3 +93,43 @@ export async function handleAnswersGetAssistant(
     };
   }
 }
+
+/**
+ * Handler for qlik_answers_ask_question tool
+ * Ask a question to a Qlik Answers AI assistant
+ */
+export async function handleAnswersAskQuestion(
+  apiClient: ApiClient,
+  cacheManager: CacheManager,
+  args: any,
+  platform: 'cloud' | 'on-premise' = 'cloud',
+  tenantUrl: string = ''
+): Promise<{ content: Array<{ type: string; text: string }> }> {
+  console.error('[AnswersHandlers] qlik_answers_ask_question called');
+
+  const cloudCheck = checkCloudOnly(platform);
+  if (cloudCheck) return cloudCheck;
+
+  try {
+    if (!args.assistantId) {
+      throw new Error('assistantId is required');
+    }
+    if (!args.question) {
+      throw new Error('question is required');
+    }
+
+    const answersService = new QlikAnswersService(apiClient, cacheManager);
+    return await answersService.handleAskQuestion(args);
+  } catch (error) {
+    console.error('[AnswersHandlers] Error in qlik_answers_ask_question:', error);
+    return {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          success: false,
+          error: error instanceof Error ? error.message : String(error)
+        }, null, 2)
+      }]
+    };
+  }
+}
