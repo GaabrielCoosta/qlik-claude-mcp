@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qlik App Viewer</title>
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .header {
+            height: 50px;
+            background: #fff;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .header h1 {
+            font-size: 16px;
+            margin: 0;
+            color: #333;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .info {
+            font-size: 13px;
+            color: #666;
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .btn {
+            text-decoration: none;
+            color: white;
+            background-color: #009845;
+            /* Qlik Green */
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .btn:hover {
+            background-color: #007a37;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: calc(100% - 50px);
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            /* Fica acima do warning se carregar */
+            background: transparent;
+            /* Permite ver o fundo se falhar */
+        }
+
+        .warning {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #666;
+            padding: 20px;
+            max-width: 400px;
+            z-index: 1;
+            /* Fica atrás do iframe */
+        }
+
+        .warning h3 {
+            margin-bottom: 10px;
+            color: #d9534f;
+        }
+
+        .warning p {
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Qlik App Viewer</h1>
+        <div class="controls">
+            <span class="info">App ID: aa71fa70-237e-48b2-95eb-4073b25e9835</span>
+            <a href="https://cloud4techin.us.qlikcloud.com/single/?appid=aa71fa70-237e-48b2-95eb-4073b25e9835&sheet=087f3b20-f4b2-4082-96be-dfee5da95f59&theme=sense&opt=ctxmenu,currsel"
+                target="_blank" class="btn">Abrir no Navegador ↗</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Overlay de Aviso/Erro -->
+        <div class="warning" id="warning-msg">
+            <h3>⚠️ O painel não carregou?</h3>
+            <p>Isso acontece porque o Qlik Cloud possui proteções de segurança (CSP) que impedem que ele seja exibido
+                dentro de outros sites/softwares não autorizados.</p>
+            <p><strong>Solução:</strong> Clique no botão "Abrir no Navegador" acima para ver o Dashboard completo.</p>
+        </div>
+
+        <!-- Iframe com parâmetro standAlone para melhor integração -->
+        <!-- Iframe Single Integration -->
+        <iframe id="qlik-frame"
+            src="https://cloud4techin.us.qlikcloud.com/single/?appid=aa71fa70-237e-48b2-95eb-4073b25e9835&sheet=087f3b20-f4b2-4082-96be-dfee5da95f59&theme=sense&opt=ctxmenu,currsel"
+            title="Qlik Sense App" allowfullscreen
+            onload="document.getElementById('warning-msg').style.display='none';">
+        </iframe>
+    </div>
+
+    <script>
+        // Tenta detectar se o iframe falhou (timeout simples)
+        setTimeout(() => {
+            const iframe = document.getElementById('qlik-frame');
+            // Nota: Não conseguimos ler o conteúdo do iframe cross-origin para saber se deu erro real,
+            // mas podemos deixar o aviso visível por padrão ou usar timeout.
+            // Aqui deixamos o aviso atrás do iframe. Se o iframe carregar (fundo branco), ele cobre o aviso.
+            // Se o iframe for bloqueado (transparente ou erro), o aviso aparece.
+        }, 3000);
+    </script>
+
+</body>
+
+</html>

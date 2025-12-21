@@ -6,10 +6,11 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
-    "start": "node --max-old-space-size=12288 dist/index.js",
-    "start:new": "node --max-old-space-size=12288 dist/index-new.js",
-    "dev": "tsc --watch",
+    "start": "node -r dotenv/config --max-old-space-size=12288 dist/index.js",
+    "start:new": "node -r dotenv/config --max-old-space-size=12288 dist/index-new.js",
+    "dev": "tsc --watch & node -r dotenv/config --watch dist/index.js",
     "clean": "rm -rf dist",
+    "serve": "http-server . -p 3000 -c-1 --cors",
     "rebuild": "npm run clean && npm run build",
     "test": "node dist/test.js",
     "lint": "eslint src/**/*.ts",
@@ -44,6 +45,7 @@
     "@typescript-eslint/eslint-plugin": "^6.15.0",
     "@typescript-eslint/parser": "^6.15.0",
     "eslint": "^8.56.0",
+    "http-server": "^14.1.1",
     "typescript": "^5.3.3"
   },
   "engines": {
