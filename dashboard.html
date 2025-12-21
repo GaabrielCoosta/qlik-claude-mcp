@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qlik Dashboard - Sales Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #009845 0%, #00b359 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 20px;
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 2px;
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .app-id {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #444;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .btn {
+            text-decoration: none;
+            color: white;
+            background: linear-gradient(135deg, #009845 0%, #00b359 100%);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 152, 69, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 152, 69, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .dashboard-container {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            position: relative;
+            animation: fadeIn 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .iframe-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+            transition: opacity 0.3s ease;
+        }
+
+        .loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #009845;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            font-size: 16px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .warning-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.98);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .warning-overlay.show {
+            display: flex;
+        }
+
+        .warning-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 40px;
+        }
+
+        .warning-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .warning-content h2 {
+            font-size: 24px;
+            color: #d9534f;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .warning-content p {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .warning-content .btn {
+            display: inline-flex;
+            margin: 0 auto;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00b359;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.1);
+            }
+        }
+
+        .status-text {
+            font-size: 12px;
+            color: #00b359;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">Q</div>
+                <div class="header-title">
+                    <h1>Sales Analytics Dashboard</h1>
+                    <p>Qlik Cloud - Real-time Business Intelligence</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-text">
+                    <div class="status-indicator"></div>
+                    <span>Live</span>
+                </div>
+                <div class="app-id">App: aa71fa70-237e</div>
+                <a href="https://cloud4techin.us.qlikcloud.com/single/?appid=aa71fa70-237e-48b2-95eb-4073b25e9835&sheet=087f3b20-f4b2-4082-96be-dfee5da95f59&theme=sense&opt=ctxmenu,currsel&select=clearall"
+                    target="_blank" class="btn">
+                    <span>Abrir Externo</span>
+                    <span>↗</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="dashboard-container">
+            <div class="iframe-wrapper">
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Carregando Dashboard...</div>
+                </div>
+
+                <div class="warning-overlay" id="warning">
+                    <div class="warning-content">
+                        <div class="warning-icon">⚠️</div>
+                        <h2>Dashboard Bloqueado</h2>
+                        <p>O Qlik Cloud possui proteções de segurança (CSP - Content Security Policy) que podem impedir
+                            a exibição do dashboard em ambientes não autorizados.</p>
+                        <p><strong>Solução:</strong> Clique no botão abaixo para abrir o dashboard em uma nova aba do
+                            navegador.</p>
+                        <a href="https://cloud4techin.us.qlikcloud.com/single/?appid=aa71fa70-237e-48b2-95eb-4073b25e9835&sheet=087f3b20-f4b2-4082-96be-dfee5da95f59&theme=sense&opt=ctxmenu,currsel&select=clearall"
+                            target="_blank" class="btn">
+                            <span>Abrir no Navegador</span>
+                            <span>↗</span>
+                        </a>
+                    </div>
+                </div>
+
+                <iframe id="qlik-frame"
+                    src="https://cloud4techin.us.qlikcloud.com/single/?appid=aa71fa70-237e-48b2-95eb-4073b25e9835&sheet=087f3b20-f4b2-4082-96be-dfee5da95f59&theme=sense&opt=ctxmenu,currsel&select=clearall"
+                    title="Qlik Sense Dashboard" allowfullscreen allow="fullscreen">
+                </iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const iframe = document.getElementById('qlik-frame');
+        const loading = document.getElementById('loading');
+        const warning = document.getElementById('warning');
+
+        // Esconde o loading quando o iframe carregar
+        iframe.addEventListener('load', function () {
+            setTimeout(() => {
+                loading.classList.add('hidden');
+            }, 500);
+        });
+
+        // Detecta se o iframe foi bloqueado (timeout de 8 segundos)
+        let loadTimeout = setTimeout(() => {
+            // Se após 8 segundos ainda estiver carregando, provavelmente foi bloqueado
+            if (!loading.classList.contains('hidden')) {
+                loading.classList.add('hidden');
+                warning.classList.add('show');
+            }
+        }, 8000);
+
+        // Se o iframe carregar com sucesso, cancela o timeout de aviso
+        iframe.addEventListener('load', function () {
+            clearTimeout(loadTimeout);
+        });
+
+        // Tenta detectar erros de carregamento
+        iframe.addEventListener('error', function () {
+            loading.classList.add('hidden');
+            warning.classList.add('show');
+        });
+    </script>
+</body>
+
+</html>

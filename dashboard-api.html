@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qlik Dashboard - Sales Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Qlik Capability APIs -->
+    <script src="https://cloud4techin.us.qlikcloud.com/resources/assets/external/requirejs/require.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #009845 0%, #00b359 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 20px;
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 2px;
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .app-id {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #444;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .btn {
+            text-decoration: none;
+            color: white;
+            background: linear-gradient(135deg, #009845 0%, #00b359 100%);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 152, 69, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 152, 69, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .dashboard-container {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            position: relative;
+            animation: fadeIn 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        #qlik-object {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+            transition: opacity 0.3s ease;
+        }
+
+        .loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #009845;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            font-size: 16px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .error-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            max-width: 500px;
+            padding: 40px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .error-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .error-message h2 {
+            font-size: 24px;
+            color: #d9534f;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .error-message p {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00b359;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.1);
+            }
+        }
+
+        .status-text {
+            font-size: 12px;
+            color: #00b359;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 8px;
+        }
+
+        .info-box h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-box code {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">Q</div>
+                <div class="header-title">
+                    <h1>Sales Analytics Dashboard</h1>
+                    <p>Qlik Cloud - Real-time Business Intelligence</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-text">
+                    <div class="status-indicator"></div>
+                    <span id="status-label">Connecting...</span>
+                </div>
+                <div class="app-id">App: aa71fa70-237e</div>
+                <a href="https://cloud4techin.us.qlikcloud.com/single/?appid=aa71fa70-237e-48b2-95eb-4073b25e9835&sheet=087f3b20-f4b2-4082-96be-dfee5da95f59&theme=sense&opt=ctxmenu,currsel&select=clearall"
+                    target="_blank" class="btn">
+                    <span>Abrir Externo</span>
+                    <span>↗</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="dashboard-container">
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">Conectando ao Qlik Cloud...</div>
+            </div>
+
+            <div class="error-message" id="error">
+                <div class="error-icon">🔐</div>
+                <h2>Autenticação Necessária</h2>
+                <p>Para visualizar o dashboard usando a API do Qlik, é necessário configurar autenticação OAuth.</p>
+                <div class="info-box">
+                    <h3>📋 Como Configurar:</h3>
+                    <p>1. Execute: <code>node setup_oauth.cjs</code></p>
+                    <p>2. Configure as credenciais no arquivo <code>.env</code></p>
+                    <p>3. Ou use o botão "Abrir Externo" para visualizar diretamente no Qlik Cloud</p>
+                </div>
+                <a href="https://cloud4techin.us.qlikcloud.com/single/?appid=aa71fa70-237e-48b2-95eb-4073b25e9835&sheet=087f3b20-f4b2-4082-96be-dfee5da95f59&theme=sense&opt=ctxmenu,currsel&select=clearall"
+                    target="_blank" class="btn" style="margin: 20px auto 0;">
+                    <span>Abrir no Navegador</span>
+                    <span>↗</span>
+                </a>
+            </div>
+
+            <div id="qlik-object"></div>
+        </div>
+    </div>
+
+    <script>
+        const config = {
+            host: 'cloud4techin.us.qlikcloud.com',
+            prefix: '/',
+            port: 443,
+            isSecure: true,
+            appId: 'aa71fa70-237e-48b2-95eb-4073b25e9835',
+            sheetId: '087f3b20-f4b2-4082-96be-dfee5da95f59'
+        };
+
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const statusLabel = document.getElementById('status-label');
+
+        // Configurar RequireJS
+        require.config({
+            baseUrl: `https://${config.host}/resources`,
+            webIntegrationId: 'your-web-integration-id-here' // Precisa ser configurado
+        });
+
+        // Tentar carregar o Qlik Capability API
+        require(['js/qlik'], function (qlik) {
+            try {
+                statusLabel.textContent = 'Carregando...';
+
+                // Abrir o app
+                const app = qlik.openApp(config.appId, config);
+
+                // Obter o objeto da sheet
+                app.getObject('qlik-object', config.sheetId).then(function () {
+                    loading.classList.add('hidden');
+                    statusLabel.textContent = 'Live';
+                }).catch(function (err) {
+                    console.error('Erro ao carregar objeto:', err);
+                    loading.classList.add('hidden');
+                    error.classList.add('show');
+                    statusLabel.textContent = 'Error';
+                });
+
+            } catch (err) {
+                console.error('Erro ao conectar:', err);
+                loading.classList.add('hidden');
+                error.classList.add('show');
+                statusLabel.textContent = 'Error';
+            }
+        }, function (err) {
+            console.error('Erro ao carregar Qlik API:', err);
+            loading.classList.add('hidden');
+            error.classList.add('show');
+            statusLabel.textContent = 'Error';
+        });
+    </script>
+</body>
+
+</html>
